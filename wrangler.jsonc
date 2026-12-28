@@ -1,11 +1,14 @@
 ﻿{
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "capi-higienizacao",
+  "main": "./worker.js",
   "compatibility_date": "2026-12-28",
   "observability": {
     "enabled": true
   },
   "assets": {
-    "directory": "./capi-higienizacao"
+    "directory": "./capi-higienizacao",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api", "/api/*"]
   }
 }
