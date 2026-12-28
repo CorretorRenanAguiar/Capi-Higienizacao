@@ -1,10 +1,9 @@
-(() => {
+﻿(() => {
     'use strict';
 
-    // Quando sua VPS com backend + Evolution API + PostgreSQL estiver no ar,
-    // coloque a URL aqui (ex: 'https://api.capihigienizacao.com.br/orcamento')
-    const API_ENDPOINT = '';
+    const API_ENDPOINT = '/api/chat';
     const WHATSAPP_NUMBER = '5532991312038';
+    const MAX_HISTORY = 12;
 
     document.addEventListener('DOMContentLoaded', () => {
         initYear();
@@ -18,9 +17,7 @@
 
     function initYear() {
         const yearEl = document.getElementById('year');
-        if (yearEl) {
-            yearEl.textContent = new Date().getFullYear();
-        }
+        if (yearEl) yearEl.textContent = new Date().getFullYear();
     }
 
     function initNavigation() {
@@ -34,7 +31,7 @@
             menuToggle.setAttribute('aria-expanded', String(isOpen));
         });
 
-        mainNav.querySelectorAll('a').forEach((link) => {
+        mainNav.querySelectorAll('a').forEach(link => {
             link.addEventListener('click', () => {
                 mainNav.classList.remove('open');
                 menuToggle.setAttribute('aria-expanded', 'false');
@@ -46,14 +43,15 @@
         const serviceSelect = document.getElementById('service');
         if (!serviceSelect) return;
 
-        document.querySelectorAll('[data-service]').forEach((link) => {
+        document.querySelectorAll('[data-service]').forEach(link => {
             link.addEventListener('click', () => {
                 const selected = link.getAttribute('data-service');
                 if (!selected) return;
 
                 const match = [...serviceSelect.options].find(
-                    (opt) => opt.text.toLowerCase() === selected.toLowerCase()
+                    option => option.text.toLowerCase() === selected.toLowerCase()
                 );
+
                 serviceSelect.value = match ? match.value : 'Poltrona';
             });
         });
@@ -64,15 +62,17 @@
         if (!phoneInput) return;
 
         phoneInput.addEventListener('input', () => {
-            let v = phoneInput.value.replace(/\D/g, '').slice(0, 11);
-            if (v.length > 10) {
-                v = v.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
-            } else if (v.length > 6) {
-                v = v.replace(/^(\d{2})(\d{4})(\d{0,4})$/, '($1) $2-$3');
-            } else if (v.length > 2) {
-                v = v.replace(/^(\d{2})(\d{0,5})$/, '($1) $2');
+            let value = phoneInput.value.replace(/\D/g, '').slice(0, 11);
+
+            if (value.length > 10) {
+                value = value.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
+            } else if (value.length > 6) {
+                value = value.replace(/^(\d{2})(\d{4})(\d{0,4})$/, '($1) $2-$3');
+            } else if (value.length > 2) {
+                value = value.replace(/^(\d{2})(\d{0,5})$/, '($1) $2');
             }
-            phoneInput.value = v;
+
+            phoneInput.value = value;
         });
     }
 
@@ -85,16 +85,13 @@
 
         function updatePhotoList(files) {
             selectedPhotos = [...selectedPhotos, ...files];
+
             if (!photoList) return;
 
-            if (selectedPhotos.length === 0) {
-                photoList.textContent = 'Nenhuma foto selecionada.';
-                return;
-            }
-
-            photoList.textContent =
-                `${selectedPhotos.length} foto(s) selecionada(s): ` +
-                selectedPhotos.map((f) => f.name).join(', ');
+            photoList.textContent = selectedPhotos.length
+                ? `${selectedPhotos.length} foto(s) selecionada(s): ` +
+                  selectedPhotos.map(file => file.name).join(', ')
+                : 'Nenhuma foto selecionada.';
         }
 
         cameraInput?.addEventListener('change', () => updatePhotoList(cameraInput.files));
@@ -107,7 +104,7 @@
 
         if (!quoteForm) return;
 
-        quoteForm.addEventListener('submit', async (event) => {
+        quoteForm.addEventListener('submit', async event => {
             event.preventDefault();
 
             const payload = {
@@ -119,7 +116,7 @@
                 bairro: document.getElementById('neighborhood')?.value.trim() || 'Não informado',
                 detalhes: document.getElementById('details')?.value.trim() || 'Nenhum detalhe adicional',
                 tem_fotos: selectedPhotos.length > 0,
-                nomes_fotos: selectedPhotos.map((f) => f.name),
+                nomes_fotos: selectedPhotos.map(file => file.name),
                 origem: 'site',
                 criado_em: new Date().toISOString()
             };
@@ -128,42 +125,14 @@
 
             if (!payload.nome || !payload.telefone || !payload.servico || !consent) {
                 if (formFeedback) {
-                    formFeedback.textContent = 'Preencha nome, WhatsApp, serviço desejado e aceite a autorização de contato.';
+                    formFeedback.textContent =
+                        'Preencha nome, WhatsApp, serviço desejado e aceite a autorização de contato.';
                 }
                 return;
             }
 
-            if (formFeedback) {
-                formFeedback.textContent = '';
-            }
+            if (formFeedback) formFeedback.textContent = '';
 
-            // 1. Se o backend estiver configurado, envia direto para a API (PostgreSQL + Evolution API)
-            if (API_ENDPOINT) {
-                try {
-                    const response = await fetch(API_ENDPOINT, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (response.ok) {
-                        quoteForm.reset();
-                        selectedPhotos = [];
-                        const photoList = document.getElementById('photo-list');
-                        if (photoList) photoList.textContent = 'Nenhuma foto selecionada.';
-
-                        showCapiNotice(
-                            'Prontinho! 🎉',
-                            `Recebemos seu pedido de ${payload.servico}, ${payload.nome}! Nossa equipe já está com seu resumo no WhatsApp.`
-                        );
-                        return;
-                    }
-                } catch (err) {
-                    console.warn('API indisponível, usando redirecionamento para WhatsApp.', err);
-                }
-            }
-
-            // 2. Fallback imediato: abre o WhatsApp da Capi com o relatório formatado
             const photoNote = payload.tem_fotos
                 ? `${payload.nomes_fotos.length} foto(s) pronta(s) para anexar na conversa`
                 : 'Nenhuma foto selecionada';
@@ -179,7 +148,9 @@
                 `• *Detalhes:* ${payload.detalhes}\n` +
                 `• *Fotos:* ${photoNote}`;
 
-            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            const whatsappUrl =
+                `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
             window.open(whatsappUrl, '_blank', 'noopener');
         });
     }
@@ -192,13 +163,143 @@
         if (!assistant || !msgBox) return;
 
         const strong = msgBox.querySelector('strong');
-        const p = msgBox.querySelector('p');
+        const paragraph = msgBox.querySelector(':scope > p');
 
         if (strong) strong.textContent = title;
-        if (p) p.textContent = text;
+        if (paragraph) paragraph.textContent = text;
 
         assistant.classList.remove('is-collapsed');
         toggle?.setAttribute('aria-expanded', 'true');
+    }
+
+    function addChatStyles() {
+        if (document.getElementById('capi-chat-styles')) return;
+
+        const style = document.createElement('style');
+        style.id = 'capi-chat-styles';
+
+        style.textContent = `
+            .assistant-message {
+                width: min(360px, calc(100vw - 30px));
+            }
+
+            .capi-chat {
+                margin-top: 12px;
+                border-top: 1px solid #e5edf2;
+                padding-top: 12px;
+            }
+
+            .capi-chat-history {
+                display: flex;
+                flex-direction: column;
+                gap: 9px;
+                max-height: 230px;
+                overflow-y: auto;
+                padding: 3px 4px 10px 0;
+                scroll-behavior: smooth;
+            }
+
+            .capi-chat-message {
+                max-width: 88%;
+                padding: 9px 11px;
+                border-radius: 12px;
+                font-size: 12px;
+                line-height: 1.5;
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .capi-chat-message.bot {
+                align-self: flex-start;
+                background: #eef4f7;
+                color: #294657;
+                border-bottom-left-radius: 3px;
+            }
+
+            .capi-chat-message.user {
+                align-self: flex-end;
+                background: #0b3553;
+                color: #fff;
+                border-bottom-right-radius: 3px;
+            }
+
+            .capi-chat-message.error {
+                background: #fff0ed;
+                color: #9a3528;
+            }
+
+            .capi-chat-form {
+                display: flex;
+                align-items: flex-end;
+                gap: 7px;
+                margin-top: 8px;
+            }
+
+            .capi-chat-input {
+                flex: 1;
+                min-width: 0;
+                min-height: 42px;
+                max-height: 90px;
+                resize: vertical;
+                border: 1px solid #d6e2e9;
+                border-radius: 10px;
+                padding: 10px;
+                color: #18394d;
+                background: #fff;
+                font: 12px 'DM Sans', sans-serif;
+                outline: none;
+            }
+
+            .capi-chat-input:focus {
+                border-color: #0b719a;
+                box-shadow: 0 0 0 2px rgba(11, 113, 154, .12);
+            }
+
+            .capi-chat-send {
+                min-width: 43px;
+                height: 42px;
+                border: 0;
+                border-radius: 10px;
+                background: #b9eb5d;
+                color: #17334a;
+                font-size: 19px;
+                font-weight: 800;
+                cursor: pointer;
+            }
+
+            .capi-chat-send:disabled,
+            .capi-chat-input:disabled {
+                opacity: .55;
+                cursor: wait;
+            }
+
+            .capi-chat-status {
+                min-height: 15px;
+                margin: 5px 2px 0 !important;
+                font-size: 10px !important;
+                color: #718493 !important;
+            }
+
+            .capi-chat-hint {
+                display: block;
+                margin-top: 6px;
+                color: #7a8c98;
+                font-size: 10px;
+                line-height: 1.4;
+            }
+
+            @media (max-width: 480px) {
+                .assistant-message {
+                    width: min(340px, calc(100vw - 24px));
+                }
+
+                .capi-chat-history {
+                    max-height: 190px;
+                }
+            }
+        `;
+
+        document.head.appendChild(style);
     }
 
     function initCapiAssistant() {
@@ -207,58 +308,199 @@
         const closeBtn = document.getElementById('assistant-close');
         const msgBox = document.getElementById('assistant-message');
 
-        if (!assistant || !toggle) return;
+        if (!assistant || !toggle || !msgBox) return;
 
-        // Mensagens dinâmicas que a Capi pode alternar ao abrir o balão
-        const greetings = [
-            {
-                title: 'Oi! Eu sou a Capi! 🐾',
-                text: 'Posso ajudar você a cuidar do seu sofá, colchão ou estofado em Juiz de Fora.'
-            },
-            {
-                title: 'Quer uma avaliação rápida? ✨',
-                text: 'Preencha o formulário abaixo ou clique no botão para falar direto com a nossa equipe.'
+        addChatStyles();
+
+        const intro = msgBox.querySelector(':scope > p');
+        const whatsappLink = msgBox.querySelector(':scope > a');
+
+        if (intro) {
+            intro.textContent =
+                'Estou aqui para ajudar com a higienização dos seus estofados. Pode me contar o que precisa?';
+        }
+
+        const chat = document.createElement('section');
+        chat.className = 'capi-chat';
+        chat.setAttribute('aria-label', 'Conversa com a assistente Capi');
+
+        const historyBox = document.createElement('div');
+        historyBox.className = 'capi-chat-history';
+        historyBox.setAttribute('role', 'log');
+        historyBox.setAttribute('aria-live', 'polite');
+
+        const welcome = document.createElement('div');
+        welcome.className = 'capi-chat-message bot';
+        welcome.textContent =
+            'Olá! 🐾 Sou a Capi. Qual estofado você gostaria de higienizar?';
+
+        historyBox.appendChild(welcome);
+
+        const form = document.createElement('form');
+        form.className = 'capi-chat-form';
+
+        const input = document.createElement('textarea');
+        input.className = 'capi-chat-input';
+        input.rows = 1;
+        input.maxLength = 2000;
+        input.placeholder = 'Digite sua mensagem...';
+        input.setAttribute('aria-label', 'Digite sua mensagem');
+
+        const sendButton = document.createElement('button');
+        sendButton.className = 'capi-chat-send';
+        sendButton.type = 'submit';
+        sendButton.textContent = '➤';
+        sendButton.setAttribute('aria-label', 'Enviar mensagem');
+
+        form.append(input, sendButton);
+
+        const status = document.createElement('p');
+        status.className = 'capi-chat-status';
+        status.setAttribute('role', 'status');
+
+        const hint = document.createElement('small');
+        hint.className = 'capi-chat-hint';
+        hint.textContent =
+            'Não envie dados pessoais sensíveis. Para enviar fotos, utilize o WhatsApp.';
+
+        chat.append(historyBox, form, status, hint);
+
+        if (whatsappLink) {
+            msgBox.insertBefore(chat, whatsappLink);
+        } else {
+            msgBox.appendChild(chat);
+        }
+
+        const conversation = [];
+        let sending = false;
+
+        function addMessage(text, type) {
+            const message = document.createElement('div');
+            message.className = `capi-chat-message ${type}`;
+            message.textContent = text;
+            historyBox.appendChild(message);
+            historyBox.scrollTop = historyBox.scrollHeight;
+            return message;
+        }
+
+        function setSending(value) {
+            sending = value;
+            input.disabled = value;
+            sendButton.disabled = value;
+            sendButton.textContent = value ? '…' : '➤';
+            status.textContent = value ? 'Capi está preparando uma resposta...' : '';
+        }
+
+        async function sendMessage(text) {
+            if (sending || !text.trim()) return;
+
+            const message = text.trim();
+
+            if (message.length > 2000) {
+                status.textContent = 'Sua mensagem ultrapassou o limite de 2.000 caracteres.';
+                return;
             }
-        ];
-        let greetingIndex = 0;
+
+            const previousHistory = conversation.slice(-MAX_HISTORY);
+
+            addMessage(message, 'user');
+            input.value = '';
+            setSending(true);
+
+            try {
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message,
+                        history: previousHistory
+                    })
+                });
+
+                let data;
+
+                try {
+                    data = await response.json();
+                } catch {
+                    throw new Error('Não foi possível interpretar a resposta do atendimento.');
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || 'O atendimento está temporariamente indisponível.'
+                    );
+                }
+
+                if (typeof data.reply !== 'string' || !data.reply.trim()) {
+                    throw new Error('A Capi não conseguiu preparar uma resposta.');
+                }
+
+                conversation.push(
+                    { role: 'user', content: message },
+                    { role: 'assistant', content: data.reply }
+                );
+
+                if (conversation.length > MAX_HISTORY) {
+                    conversation.splice(0, conversation.length - MAX_HISTORY);
+                }
+
+                addMessage(data.reply, 'bot');
+            } catch (error) {
+                console.error('Erro no chat da Capi:', error);
+
+                addMessage(
+                    error.message || 'Não consegui acessar o atendimento. Tente novamente.',
+                    'bot error'
+                );
+
+                status.textContent = 'Se preferir, fale diretamente com nossa equipe pelo WhatsApp.';
+            } finally {
+                setSending(false);
+                input.focus();
+            }
+        }
+
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            sendMessage(input.value);
+        });
+
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                form.requestSubmit();
+            }
+        });
 
         function setOpen(open) {
             assistant.classList.toggle('is-collapsed', !open);
             toggle.setAttribute('aria-expanded', String(open));
+
+            if (open) {
+                setTimeout(() => input.focus(), 100);
+            }
         }
 
+        toggle.addEventListener('click', () => {
+            const isCollapsed = assistant.classList.contains('is-collapsed');
+            setOpen(isCollapsed);
+        });
+
+        closeBtn?.addEventListener('click', () => setOpen(false));
+
+        // Mantém o comportamento de aceno do mascote.
         function triggerWave() {
             toggle.style.animation = 'none';
-            // força reflow para reiniciar a animação
             void toggle.offsetWidth;
             toggle.style.animation = 'capi-wave 0.6s ease-in-out';
+
             setTimeout(() => {
                 toggle.style.animation = '';
             }, 650);
         }
 
-        toggle.addEventListener('click', () => {
-            const isCollapsed = assistant.classList.contains('is-collapsed');
-            triggerWave();
-
-            if (isCollapsed) {
-                greetingIndex = (greetingIndex + 1) % greetings.length;
-                const strong = msgBox?.querySelector('strong');
-                const p = msgBox?.querySelector('p');
-                if (strong) strong.textContent = greetings[greetingIndex].title;
-                if (p) p.textContent = greetings[greetingIndex].text;
-            }
-
-            setOpen(isCollapsed);
-        });
-
-        closeBtn?.addEventListener('click', () => {
-            setOpen(false);
-        });
-
-        // Aceno sutil automático após 3 segundos na página
-        setTimeout(() => {
-            triggerWave();
-        }, 3000);
+        setTimeout(triggerWave, 3000);
     }
 })();
