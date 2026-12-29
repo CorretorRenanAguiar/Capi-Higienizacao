@@ -1,283 +1,457 @@
+﻿
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description"
-        content="Higienização profissional de sofás, colchões, tapetes e estofados em Juiz de Fora. Solicite sua avaliação pelo WhatsApp.">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="description" content="Higienização profissional de sofás, colchões, tapetes e estofados em Juiz de Fora. Solicite sua avaliação pelo WhatsApp.">
     <meta name="theme-color" content="#0b3553">
     <title>Capi Higienização | Cuidado profissional para seus estofados</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./style.css">
     <script src="./app.js" defer></script>
 </head>
-
 <body>
-    <header class="site-header">
-        <div class="nav-wrap">
-            <a class="brand" href="#inicio" aria-label="Capi Higienização, início">
-                <span class="brand-mark">C</span>
-                <span>Capi Higienização<small>Cuidado profissional com estofados</small></span>
-            </a>
-            <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="main-nav"
-                aria-label="Abrir menu">☰</button>
-            <nav id="main-nav" class="main-nav">
-                <a href="#servicos">Serviços</a>
-                <a href="#microscopio">Por dentro do colchão</a>
-                <a href="#resultados">Resultados</a>
-                <a href="#processo">Nosso processo</a>
-            </nav>
-            <a class="button button-green header-cta" href="https://wa.me/5532991312038" target="_blank"
-                rel="noopener">WhatsApp ↗</a>
-        </div>
-    </header>
-    <main>
-        <section class="hero" id="inicio">
-            <div class="hero-photo" role="img" aria-label="Sala aconchegante com sofá claro e ambiente limpo"></div>
-            <div class="hero-shade"></div>
-            <div class="hero-inner">
-                <div class="hero-copy">
-                    <span class="eyebrow">Higienização profissional em Juiz de Fora</span>
-                    <h1>Seu estofado merece <em>um novo começo.</em></h1>
-                    <p>Mais cuidado com os ambientes onde você vive. Higienização de sofás, colchões, tapetes e
-                        estofados com atendimento personalizado.</p>
-                    <div class="hero-actions">
-                        <a class="button button-green" href="#orcamento">Solicitar avaliação →</a>
-                        <a class="button button-glass" href="#resultados">Conheça os resultados</a>
-                    </div>
-                    <div class="hero-proof">
-                        <span>✓ Atendimento em Juiz de Fora</span>
-                        <span>✓ Avaliação personalizada</span>
-                    </div>
-                </div>
-                <div class="hero-note">
-                    <span class="note-icon">✦</span>
-                    <div><strong>O cuidado está nos detalhes.</strong><small>Da avaliação à finalização, cada tecido
-                            recebe atenção.</small></div>
-                </div>
-            </div>
-        </section>
-        <section class="services section" id="servicos">
-            <div class="section-heading">
-                <span class="kicker">Nossos serviços</span>
-                <h2>Limpeza cuidadosa para o que faz parte da sua rotina.</h2>
-                <p>Escolha o item e conte para nossa equipe o que precisa de atenção.</p>
-            </div>
-            <div class="service-grid">
-                <article class="service-card">
-                    <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=85"
-                        alt="Sofá em sala de estar">
-                    <div>
-                        <h3>Sofás</h3>
-                        <p>Higienização de sofás fixos, retráteis e modulares.</p><a href="#orcamento"
-                            data-service="Sofá">Solicitar avaliação →</a>
-                    </div>
-                </article>
-                <article class="service-card">
-                    <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=85"
-                        alt="Colchão em quarto organizado">
-                    <div>
-                        <h3>Colchões</h3>
-                        <p>Cuidado com a superfície e as fibras do colchão.</p><a href="#orcamento"
-                            data-service="Colchão">Solicitar avaliação →</a>
-                    </div>
-                </article>
-                <article class="service-card">
-                    <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85"
-                        alt="Tapete em ambiente residencial">
-                    <div>
-                        <h3>Tapetes</h3>
-                        <p>Avaliação conforme material, tamanho e condições.</p><a href="#orcamento"
-                            data-service="Tapete">Solicitar avaliação →</a>
-                    </div>
-                </article>
-                <article class="service-card">
-                    <img src="https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=900&q=85"
-                        alt="Poltrona estofada">
-                    <div>
-                        <h3>Poltronas e cadeiras</h3>
-                        <p>Renove o cuidado com os estofados do dia a dia.</p><a href="#orcamento"
-                            data-service="Poltrona">Solicitar avaliação →</a>
-                    </div>
-                </article>
-            </div>
-        </section>
-        <section class="microscope-section" id="microscopio">
-            <div class="microscope-grid">
-                <div class="microscope-image">
-                    <img src="./assets/acaros-revelados-no-colchao.webp"
-                        alt="Ilustração ampliada de fibras de colchão, poeira e ácaros em uma lupa">
-                    <span class="image-disclaimer">Imagem ilustrativa ampliada</span>
-                </div>
-                <div class="microscope-copy">
-                    <span class="kicker kicker-light">O que os olhos não veem</span>
-                    <h2>O colchão guarda mais do que aparenta.</h2>
-                    <p>Com o uso diário, tecidos e estofados podem acumular poeira, partículas e resíduos. A imagem é
-                        uma representação ilustrativa em escala ampliada — não um diagnóstico do seu colchão.</p>
-                    <p>A avaliação profissional considera o tipo de tecido, o estado da peça e o procedimento mais
-                        adequado.</p>
-                    <a class="button button-green" href="#orcamento">Peça uma avaliação do colchão →</a>
-                </div>
-            </div>
-        </section>
-        <section class="results section" id="resultados">
-            <div class="section-heading">
-                <span class="kicker">Transformações</span>
-                <h2>Resultados que merecem ser vistos.</h2>
-                <p>Veja exemplos de como apresentar os atendimentos da Capi.</p>
-            </div>
-            <div class="results-grid">
-                <article class="result-card">
-                    <div class="result-placeholder"><span>FOTO REAL — ANTES</span><span>Adicionar imagem do
-                            atendimento</span></div>
-                    <div class="result-placeholder result-after"><span>FOTO REAL — DEPOIS</span><span>Adicionar imagem
-                            do mesmo atendimento</span></div>
-                    <div class="result-caption"><strong>Sofá</strong><small>Substitua os espaços pelas fotos reais do
-                            mesmo serviço.</small></div>
-                </article>
-                <article class="result-card">
-                    <div class="result-placeholder"><span>FOTO REAL — ANTES</span><span>Adicionar imagem do
-                            atendimento</span></div>
-                    <div class="result-placeholder result-after"><span>FOTO REAL — DEPOIS</span><span>Adicionar imagem
-                            do mesmo atendimento</span></div>
-                    <div class="result-caption"><strong>Colchão</strong><small>Use imagens próprias, com autorização do
-                            cliente.</small></div>
-                </article>
-                <article class="result-card">
-                    <div class="result-placeholder"><span>FOTO REAL — ANTES</span><span>Adicionar imagem do
-                            atendimento</span></div>
-                    <div class="result-placeholder result-after"><span>FOTO REAL — DEPOIS</span><span>Adicionar imagem
-                            do mesmo atendimento</span></div>
-                    <div class="result-caption"><strong>Poltrona ou tapete</strong><small>Mostre o resultado sem filtros
-                            que alterem a aparência.</small></div>
-                </article>
-            </div>
-        </section>
-        <section class="process-section section" id="processo">
-            <div class="section-heading"><span class="kicker">Como funciona</span>
-                <h2>Um processo pensado para cada peça.</h2>
-            </div>
-            <div class="process-grid">
-                <article><b>01</b>
-                    <h3>Entendimento</h3>
-                    <p>Conhecemos o item, o tecido e o que precisa de atenção.</p>
-                </article>
-                <article><b>02</b>
-                    <h3>Avaliação</h3>
-                    <p>Analisamos as condições e orientamos sobre o serviço adequado.</p>
-                </article>
-                <article><b>03</b>
-                    <h3>Higienização</h3>
-                    <p>Executamos o procedimento indicado para o material.</p>
-                </article>
-                <article><b>04</b>
-                    <h3>Finalização</h3>
-                    <p>Orientamos sobre os cuidados e a secagem após o serviço.</p>
-                </article>
-            </div>
-        </section>
-        <section class="quote-section section" id="orcamento">
-            <div class="quote-layout">
-                <div class="quote-intro">
-                    <span class="kicker kicker-light">Vamos conversar?</span>
-                    <h2>Conte o que precisa de cuidado.</h2>
-                    <p>Preencha os dados e prepare uma mensagem organizada para enviar à equipe Capi pelo WhatsApp.</p>
-                    <div class="quote-contact"><span>Atendimento em Juiz de Fora e região</span><a
-                            href="https://wa.me/5532991312038" target="_blank" rel="noopener">(32) 99131-2038 ↗</a>
-                    </div>
-                </div>
-                <form id="quote-form" class="quote-form">
-                    <div class="form-heading"><span>Solicitação de avaliação</span><small>Os dados não são enviados para
-                            um banco de dados. O relatório será aberto no WhatsApp para você confirmar o envio.</small>
-                    </div>
-                    <div class="form-grid">
-                        <label>Seu nome<input id="client-name" name="nome" autocomplete="name" required
-                                placeholder="Como podemos chamar você?"></label>
-                        <label>WhatsApp para retorno<input id="client-phone" name="telefone" type="tel"
-                                autocomplete="tel" required placeholder="(32) 99999-9999"></label>
-                        <label>O que deseja higienizar<select id="service" name="servico" required>
-                                <option value="">Selecione</option>
-                                <option>Sofá</option>
-                                <option>Colchão</option>
-                                <option>Tapete</option>
-                                <option>Poltrona</option>
-                                <option>Cadeiras</option>
-                                <option>Cabeceira</option>
-                                <option>Puff</option>
-                                <option>Bancos automotivos</option>
-                                <option>Outro</option>
-                            </select></label>
-                        <label>Quantidade / tamanho<input id="size" name="tamanho"
-                                placeholder="Ex.: sofá de 3 lugares"></label>
-                        <label>Tipo de tecido<select id="fabric" name="tecido">
-                                <option>Não sei informar</option>
-                                <option>Suede / poliéster</option>
-                                <option>Linho</option>
-                                <option>Veludo</option>
-                                <option>Chenille</option>
-                                <option>Couro / courino</option>
-                                <option>Outro</option>
-                            </select></label>
-                        <label>Bairro<input id="neighborhood" name="bairro" autocomplete="address-level3"
-                                placeholder="Seu bairro"></label>
-                    </div>
-                    <label class="full-field">O que precisa de atenção?<textarea id="details" name="detalhes" rows="3"
-                            placeholder="Conte sobre manchas, odores, pelos, tempo sem higienização..."></textarea></label>
-                    <div class="photo-area">
-                        <div><strong>Adicione fotos do estofado</strong><small>Você pode abrir a câmera ou escolher
-                                imagens da galeria. As fotos não são enviadas automaticamente.</small></div>
-                        <div class="photo-actions">
-                            <label class="button button-outline" for="camera-input">📷 Tirar foto<input
-                                    id="camera-input" type="file" accept="image/*" capture="environment"
-                                    multiple></label>
-                            <label class="button button-outline" for="gallery-input">▧ Escolher da galeria<input
-                                    id="gallery-input" type="file" accept="image/*" multiple></label>
-                        </div>
-                        <div id="photo-list" class="photo-list" aria-live="polite">Nenhuma foto selecionada.</div>
-                    </div>
-                    <label class="consent"><input id="privacy-consent" type="checkbox" required><span>Autorizo o uso dos
-                            dados informados para contato e elaboração desta avaliação.</span></label>
-                    <button class="button button-green submit-button" type="submit">Preparar relatório no WhatsApp
-                        ↗</button>
-                    <p class="form-footnote">Ao continuar, o WhatsApp será aberto com o texto do relatório. Anexe as
-                        fotos manualmente na conversa antes de enviar.</p>
-                    <p id="form-feedback" class="form-feedback" role="status"></p>
-                </form>
-            </div>
-        </section>
-    </main>
-    <footer class="site-footer">
-        <div>
-            <a class="brand brand-footer" href="#inicio"><span class="brand-mark">C</span><span>Capi
-                    Higienização<small>Higienização profissional de estofados</small></span></a>
-            <p>Atendimento em Juiz de Fora — MG.</p>
-        </div>
-        <div class="footer-links">
-            <a href="https://www.instagram.com/capihigienizacao/" target="_blank" rel="noopener">Instagram ↗</a>
-            <a href="https://wa.me/5532991312038" target="_blank" rel="noopener">WhatsApp ↗</a>
-        </div>
-        <small>© <span id="year"></span> Capi Higienização. Todos os direitos reservados.</small>
-    </footer>
-    <section class="capi-assistant" id="capi-assistant" aria-label="Assistente virtual Capi">
-        <div class="assistant-message" id="assistant-message" role="status">
-            <button class="assistant-close" id="assistant-close" type="button" aria-label="Fechar mensagem">×</button>
-            <strong>Oi! Eu sou a Capi! 🐾</strong>
-            <p>Posso ajudar você a cuidar do seu sofá, colchão ou estofado.</p>
-            <a href="https://wa.me/5532991312038?text=Ol%C3%A1%2C%20Capi!%20Gostaria%20de%20uma%20avalia%C3%A7%C3%A3o."
-                target="_blank" rel="noopener">Conversar com a equipe <span>↗</span></a>
-        </div>
-        <button class="assistant-avatar" id="assistant-toggle" type="button" aria-label="Abrir assistente Capi"
-            aria-expanded="true" aria-controls="assistant-message">
-            <span class="assistant-online" aria-hidden="true"></span>
-            <img src="./assets/mascote-capi-assistente.webp"
-                alt="Mascote Capi, capivara da Capi Higienização, sorrindo e dando sinal de positivo">
-        </button>
-    </section>
-</body>
 
+<header class="site-header">
+    <div class="nav-wrap">
+        <a class="brand" href="#inicio" aria-label="Capi Higienização - início">
+            <span class="brand-mark">C</span>
+            <span>Capi Higienização<small>Cuidado profissional com estofados</small></span>
+        </a>
+
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">☰</button>
+
+        <nav id="main-nav" class="main-nav">
+            <a href="#servicos">Serviços</a>
+            <a href="#microscopio">Por dentro do colchão</a>
+            <a href="#resultados">Resultados</a>
+            <a href="#precos">Preços</a>
+            <a href="#processo">Nosso processo</a>
+        </nav>
+
+        <a class="button button-green header-cta" href="https://wa.me/5532991312038" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+    </div>
+</header>
+
+<main>
+    <section class="hero" id="inicio">
+        <div class="hero-photo" role="img" aria-label="Ambiente residencial com sofá"></div>
+        <div class="hero-shade"></div>
+
+        <div class="hero-inner">
+            <div class="hero-copy">
+                <span class="eyebrow">Higienização profissional em Juiz de Fora</span>
+                <h1>Seu estofado merece <em>um novo começo.</em></h1>
+                <p>Mais cuidado com os ambientes onde você vive. Higienização de sofás, colchões, tapetes e estofados com atendimento personalizado.</p>
+
+                <div class="hero-actions">
+                    <a class="button button-green" href="#orcamento">Solicitar avaliação →</a>
+                    <a class="button button-glass" href="#resultados">Conheça os resultados</a>
+                </div>
+
+                <div class="hero-proof">
+                    <span>✓ Atendimento em Juiz de Fora</span>
+                    <span>✓ Avaliação personalizada</span>
+                    <span>✓ Orçamento pelo WhatsApp</span>
+                </div>
+            </div>
+
+            <div class="hero-note">
+                <span class="note-icon">✦</span>
+                <div>
+                    <strong>O cuidado está nos detalhes.</strong>
+                    <small>Da avaliação à finalização, cada tecido recebe atenção.</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="services section" id="servicos">
+        <div class="section-heading">
+            <span class="kicker">Nossos serviços</span>
+            <h2>Limpeza cuidadosa para o que faz parte da sua rotina.</h2>
+            <p>Escolha o item e conte para nossa equipe o que precisa de atenção.</p>
+        </div>
+
+        <div class="service-grid">
+            <article class="service-card">
+                <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=85" alt="Sofá em sala de estar" loading="lazy">
+                <div>
+                    <h3>Sofás</h3>
+                    <p>Higienização de sofás fixos, retráteis e modulares.</p>
+                    <a href="#orcamento" data-service="Sofá">Solicitar avaliação →</a>
+                </div>
+            </article>
+
+            <article class="service-card">
+                <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=85" alt="Colchão em quarto organizado" loading="lazy">
+                <div>
+                    <h3>Colchões</h3>
+                    <p>Cuidado com a superfície e as fibras do colchão.</p>
+                    <a href="#orcamento" data-service="Colchão">Solicitar avaliação →</a>
+                </div>
+            </article>
+
+            <article class="service-card">
+                <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85" alt="Tapete em ambiente residencial" loading="lazy">
+                <div>
+                    <h3>Tapetes</h3>
+                    <p>Avaliação conforme material, tamanho e condições.</p>
+                    <a href="#orcamento" data-service="Tapete">Solicitar avaliação →</a>
+                </div>
+            </article>
+
+            <article class="service-card">
+                <img src="https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=900&q=85" alt="Poltrona estofada" loading="lazy">
+                <div>
+                    <h3>Poltronas e cadeiras</h3>
+                    <p>Renove o cuidado com os estofados do dia a dia.</p>
+                    <a href="#orcamento" data-service="Poltrona">Solicitar avaliação →</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="microscope-section" id="microscopio">
+        <div class="microscope-grid">
+            <div class="microscope-image">
+                <img src="./assets/acaros-revelados-no-colchao.webp" alt="Imagem ilustrativa ampliada de fibras de colchão, poeira e ácaros" loading="lazy">
+                <span class="image-disclaimer">Imagem ilustrativa ampliada</span>
+            </div>
+
+            <div class="microscope-copy">
+                <span class="kicker kicker-light">O que os olhos não veem</span>
+                <h2>O colchão guarda mais do que aparenta.</h2>
+                <p>Com o uso diário, tecidos e estofados podem acumular poeira, partículas e resíduos. Esta imagem é uma representação ilustrativa em escala ampliada, não um diagnóstico do seu colchão.</p>
+                <p>A avaliação profissional considera o tipo de tecido, o estado da peça e o procedimento mais adequado.</p>
+                <a class="button button-green" href="#orcamento">Peça uma avaliação do colchão →</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="results section" id="resultados">
+        <div class="section-heading">
+            <span class="kicker">Transformações</span>
+            <h2>Resultados que merecem ser vistos.</h2>
+            <p>Veja o processo e os registros de dois atendimentos reais, cada um com seu antes e depois.</p>
+        </div>
+
+        <div class="results-videos" aria-labelledby="results-videos-title">
+            <div class="results-videos-heading">
+                <div>
+                    <span class="kicker">Vídeo do processo</span>
+                    <h3 id="results-videos-title">Por dentro do atendimento</h3>
+                    <p>Veja o processo de higienização e os cuidados em cada etapa.</p>
+                </div>
+                <span class="video-scroll-hint" aria-hidden="true">← Deslize para ver os vídeos →</span>
+            </div>
+            <div class="video-strip" role="region" aria-label="Vídeos do processo de higienização; faixa com rolagem horizontal">
+                <article class="video-card">
+                    <h4>Processo de higienização — Sofá Azul</h4>
+                    <div class="video-frame">
+                        <iframe
+                            src="https://www.youtube-nocookie.com/embed/ZLxhoMpxcyo?controls=1&rel=0&playsinline=1"
+                            title="Vídeo do processo de higienização do Sofá Azul"
+                            loading="lazy"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen></iframe>
+                    </div>
+                    <a class="video-fallback" href="https://youtube.com/shorts/ZLxhoMpxcyo?si=t8MOjzAAsVpPRQ0j" target="_blank" rel="noopener noreferrer">Abrir este vídeo no YouTube ↗</a>
+                </article>
+                <article class="video-card">
+                    <h4>Mais um registro do processo</h4>
+                    <div class="video-frame">
+                        <iframe
+                            src="https://www.youtube-nocookie.com/embed/C4gB84S1AB4?controls=1&rel=0&playsinline=1"
+                            title="Segundo vídeo do processo de higienização"
+                            loading="lazy"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen></iframe>
+                    </div>
+                    <a class="video-fallback" href="https://youtube.com/shorts/C4gB84S1AB4?si=mtfhJ5kbJzxieCWZ" target="_blank" rel="noopener noreferrer">Abrir este vídeo no YouTube ↗</a>
+                </article>
+            </div>
+        </div>
+
+        <article class="real-case">
+            <div class="real-case-heading">
+                <span class="case-tag">ATENDIMENTO 1 · SOFÁ AZUL</span>
+                <h3>Higienização do Sofá Azul</h3>
+                <p>Fotos do mesmo atendimento, organizadas por etapa.</p>
+            </div>
+
+            <div class="case-gallery">
+                <div class="gallery-group">
+                    <h4><span class="gallery-dot before-dot"></span> ANTES da higienização</h4>
+                    <div class="gallery-grid">
+                        <figure class="gallery-photo">
+                            <img src="./assets/IMG_20251209_101733_495.jpg" alt="Sofá Azul antes do processo de higienização" loading="lazy">
+                            <figcaption>SOFÁ AZUL · ANTES</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <div class="gallery-group">
+                    <h4><span class="gallery-dot after-dot"></span> DEPOIS da higienização</h4>
+                    <div class="gallery-grid gallery-after">
+                        <figure class="gallery-photo">
+                            <img src="./assets/IMG_20251209_131327_977.jpg" alt="Sofá Azul depois do processo de higienização, vista 1" loading="lazy">
+                            <figcaption>SOFÁ AZUL · DEPOIS</figcaption>
+                        </figure>
+                        <figure class="gallery-photo">
+                            <img src="./assets/IMG_20251209_131343_911.jpg" alt="Sofá Azul depois do processo de higienização, vista 2" loading="lazy">
+                            <figcaption>SOFÁ AZUL · DEPOIS</figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="real-case">
+            <div class="real-case-heading">
+                <span class="case-tag">ATENDIMENTO 2 · SOFÁ CINZA</span>
+                <h3>Higienização do Sofá Cinza</h3>
+                <p>Fotos deste atendimento, separadas do Sofá Azul.</p>
+            </div>
+
+            <div class="case-gallery">
+                <div class="gallery-group">
+                    <h4><span class="gallery-dot before-dot"></span> ANTES da higienização</h4>
+                    <div class="gallery-grid">
+                        <figure class="gallery-photo">
+                            <img src="./assets/IMG_20251217_152148_770.jpg" alt="Sofá Cinza antes do processo de higienização, vista 1" loading="lazy">
+                            <figcaption>SOFÁ CINZA · ANTES</figcaption>
+                        </figure>
+                        <figure class="gallery-photo">
+                            <img src="./assets/IMG_20251217_152152_099.jpg" alt="Sofá Cinza antes do processo de higienização, vista 2" loading="lazy">
+                            <figcaption>SOFÁ CINZA · ANTES</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <div class="gallery-group">
+                    <h4><span class="gallery-dot after-dot"></span> DEPOIS da higienização</h4>
+                    <div class="gallery-grid gallery-after">
+                        <figure class="gallery-photo">
+                            <img src="./assets/IMG_20251217_152254_237.jpg" alt="Sofá Cinza depois do processo de higienização" loading="lazy">
+                            <figcaption>SOFÁ CINZA · DEPOIS</figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </div>
+
+            <div class="case-cta">
+                <p>Quer renovar a aparência do seu estofado?</p>
+                <a class="button button-green" href="#orcamento">Solicitar orçamento →</a>
+            </div>
+        </article>
+    </section>
+
+    <section class="prices-section section" id="precos">
+        <div class="section-heading">
+            <span class="kicker">Investimento</span>
+            <h2>Referências de valores para começar.</h2>
+            <p>Consulte os valores iniciais dos serviços mais procurados.</p>
+        </div>
+
+        <div class="prices-grid">
+            <article class="price-card">
+                <h3>Sofás</h3>
+                <div class="price-line"><span>Sofá 2 lugares</span><strong>A partir de R$ 180</strong></div>
+                <div class="price-line"><span>Sofá retrátil</span><strong>A partir de R$ 200</strong></div>
+                <div class="price-line"><span>Sofá 3 lugares</span><strong>A partir de R$ 250</strong></div>
+            </article>
+
+            <article class="price-card">
+                <h3>Colchões</h3>
+                <div class="price-line"><span>Solteiro</span><strong>A partir de R$ 100</strong></div>
+                <div class="price-line"><span>Casal</span><strong>A partir de R$ 150</strong></div>
+                <div class="price-line"><span>Queen</span><strong>A partir de R$ 200</strong></div>
+                <div class="price-line"><span>King</span><strong>A partir de R$ 250</strong></div>
+            </article>
+
+            <article class="price-card">
+                <h3>Outros estofados</h3>
+                <div class="price-line"><span>Poltrona</span><strong>A partir de R$ 150</strong></div>
+                <div class="price-line"><span>Cadeira</span><strong>A partir de R$ 100</strong></div>
+                <div class="price-line"><span>Tapete</span><strong>Orçamento individual</strong></div>
+            </article>
+        </div>
+
+        <div class="price-disclaimer">
+            <strong>Importante:</strong> os valores são referências iniciais. O orçamento final depende do tamanho, tecido e nível de sujidade. A confirmação é feita após avaliação, preferencialmente com fotos do item.
+        </div>
+    </section>
+
+    <section class="process-section section" id="processo">
+        <div class="section-heading">
+            <span class="kicker">Como funciona</span>
+            <h2>Um processo pensado para cada peça.</h2>
+            <p>Atendimento organizado, avaliação e orientação em cada etapa.</p>
+        </div>
+
+        <div class="process-grid">
+            <article>
+                <b>01</b>
+                <h3>Entendimento</h3>
+                <p>Conhecemos o item, o tecido e o que precisa de atenção.</p>
+            </article>
+            <article>
+                <b>02</b>
+                <h3>Avaliação</h3>
+                <p>Analisamos as condições e orientamos sobre o serviço adequado.</p>
+            </article>
+            <article>
+                <b>03</b>
+                <h3>Higienização</h3>
+                <p>Executamos o procedimento indicado para o material.</p>
+            </article>
+            <article>
+                <b>04</b>
+                <h3>Finalização</h3>
+                <p>Orientamos sobre os cuidados e a secagem após o serviço.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="quote-section section" id="orcamento">
+        <div class="quote-layout">
+            <div class="quote-intro">
+                <span class="kicker kicker-light">Vamos conversar?</span>
+                <h2>Conte o que precisa de cuidado.</h2>
+                <p>Preencha os dados para preparar uma mensagem organizada e solicitar sua avaliação pelo WhatsApp.</p>
+                <div class="quote-contact">
+                    <span>Atendimento em Juiz de Fora e região</span>
+                    <a href="https://wa.me/5532991312038" target="_blank" rel="noopener noreferrer">(32) 99131-2038 ↗</a>
+                    <span class="neighborhood-note">No bairro São Pedro, não há taxa de deslocamento. Para outros bairros, a condição é confirmada no orçamento.</span>
+                </div>
+            </div>
+
+            <form id="quote-form" class="quote-form">
+                <div class="form-heading">
+                    <span>Solicitação de avaliação</span>
+                    <small>Seus dados serão organizados em uma mensagem para você confirmar o envio pelo WhatsApp.</small>
+                </div>
+
+                <div class="form-grid">
+                    <label>Seu nome
+                        <input id="client-name" name="nome" autocomplete="name" required placeholder="Como podemos chamar você?">
+                    </label>
+
+                    <label>WhatsApp para retorno
+                        <input id="client-phone" name="telefone" type="tel" autocomplete="tel" required placeholder="(32) 99999-9999">
+                    </label>
+
+                    <label>O que deseja higienizar?
+                        <select id="service" name="servico" required>
+                            <option value="">Selecione</option>
+                            <option>Sofá</option>
+                            <option>Colchão</option>
+                            <option>Tapete</option>
+                            <option>Poltrona</option>
+                            <option>Cadeira</option>
+                            <option>Cabeceira</option>
+                            <option>Puff</option>
+                            <option>Bancos automotivos</option>
+                            <option>Outro</option>
+                        </select>
+                    </label>
+
+                    <label>Quantidade / tamanho
+                        <input id="size" name="tamanho" placeholder="Ex.: sofá de 3 lugares">
+                    </label>
+
+                    <label>Tipo de tecido
+                        <select id="fabric" name="tecido">
+                            <option>Não sei informar</option>
+                            <option>Suede / poliéster</option>
+                            <option>Linho</option>
+                            <option>Veludo</option>
+                            <option>Chenille</option>
+                            <option>Couro / courino</option>
+                            <option>Outro</option>
+                        </select>
+                    </label>
+
+                    <label>Bairro
+                        <input id="neighborhood" name="bairro" autocomplete="address-level3" placeholder="Seu bairro">
+                    </label>
+                </div>
+
+                <label class="full-field">O que precisa de atenção?
+                    <textarea id="details" name="detalhes" rows="3" placeholder="Conte sobre manchas, odores, pelos ou tempo sem higienização..."></textarea>
+                </label>
+
+                <div class="photo-area">
+                    <div>
+                        <strong>Adicione fotos do estofado</strong>
+                        <small>Você pode abrir a câmera ou escolher imagens da galeria. As fotos não são enviadas automaticamente.</small>
+                    </div>
+
+                    <div class="photo-actions">
+                        <label class="button button-outline" for="camera-input">📷 Tirar foto
+                            <input id="camera-input" type="file" accept="image/*" capture="environment" multiple>
+                        </label>
+                        <label class="button button-outline" for="gallery-input">▧ Escolher da galeria
+                            <input id="gallery-input" type="file" accept="image/*" multiple>
+                        </label>
+                    </div>
+
+                    <div id="photo-list" class="photo-list" aria-live="polite">Nenhuma foto selecionada.</div>
+                </div>
+
+                <label class="consent">
+                    <input id="privacy-consent" type="checkbox" required>
+                    <span>Autorizo o uso dos dados informados para contato e elaboração desta avaliação.</span>
+                </label>
+
+                <button class="button button-green submit-button" type="submit">Preparar relatório no WhatsApp ↗</button>
+                <p class="form-footnote">O WhatsApp será aberto com o texto do relatório. Anexe as fotos manualmente na conversa antes de enviar.</p>
+                <p id="form-feedback" class="form-feedback" role="status"></p>
+            </form>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div>
+        <a class="brand brand-footer" href="#inicio">
+            <span class="brand-mark">C</span>
+            <span>Capi Higienização<small>Higienização profissional de estofados</small></span>
+        </a>
+        <p>Atendimento em Juiz de Fora — MG.</p>
+    </div>
+
+    <div class="footer-links">
+        <a href="https://www.instagram.com/capihigienizacao/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+        <a href="https://wa.me/5532991312038" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+    </div>
+
+    <small>© <span id="year"></span> Capi Higienização. Todos os direitos reservados.</small>
+</footer>
+
+<section class="capi-assistant is-collapsed" id="capi-assistant" aria-label="Assistente virtual Capi">
+    <div class="assistant-message" id="assistant-message" role="region" aria-label="Atendimento guiado">
+        <button class="assistant-close" id="assistant-close" type="button" aria-label="Fechar atendimento">×</button>
+        <div class="assistant-header">
+            <span class="assistant-status-dot"></span>
+            <strong>Atendimento Capi</strong>
+        </div>
+        <p class="assistant-intro">Olá! Vou ajudar você a solicitar uma avaliação para seu estofado.</p>
+        <div id="assistant-flow" class="assistant-flow" aria-live="polite"></div>
+    </div>
+
+    <button class="assistant-avatar" id="assistant-toggle" type="button" aria-label="Abrir atendimento Capi" aria-expanded="false" aria-controls="assistant-message">
+        <span class="assistant-online" aria-hidden="true"></span>
+        <img src="./assets/mascote-capi-assistente.webp" alt="Mascote Capi, capivara da Capi Higienização" loading="lazy">
+    </button>
+</section>
+
+</body>
 </html>
