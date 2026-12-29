@@ -1,6 +1,8 @@
-﻿/**
+﻿
+/**
  * Capi Higienização — Cloudflare Worker
  * Backend seguro para o assistente do site.
+ * Inclui diagnóstico de falhas na comunicação com a OpenAI.
  */
 
 const DEFAULT_MODEL = "gpt-6-luna";
@@ -126,7 +128,10 @@ async function handleChat(request, env) {
     return jsonResponse({ error: "Mensagem muito longa." }, 413);
   }
 
-  if (!env.OPENAI_API_KEY) {
+  // Aceita o nome padrão e o nome já configurado no painel do Cloudflare.
+  const openaiApiKey = env.OPENAI_API_KEY || env.CHAVE_API_OPENAI;
+
+  if (!openaiApiKey) {
     return jsonResponse({
       error: "Assistente em configuração. Fale com nossa equipe.",
       code: "OPENAI_NOT_CONFIGURED",
@@ -142,7 +147,7 @@ async function handleChat(request, env) {
     response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
+        "Authorization": `Bearer ${openaiApiKey}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
@@ -153,21 +158,53 @@ async function handleChat(request, env) {
         store: false
       })
     });
-  } catch {
+  } catch (error) {
+    console.error("CAPI_OPENAI_NETWORK_ERROR", {
+      name: error?.name || "Error",
+      message: String(error?.message || "Falha de conexão").slice(0, 300),
+      model
+    });
+
     return jsonResponse({
-      error: "Não foi possível acessar o atendimento agora."
+      error: "Não foi possível acessar o atendimento agora.",
+      code: "OPENAI_NETWORK_ERROR"
     }, 502);
   }
 
   if (!response.ok) {
+    let upstreamError = {};
+
+    try {
+      const errorBody = await response.json();
+      upstreamError = errorBody?.error || {};
+    } catch {
+      upstreamError = {};
+    }
+
+    const diagnostic = {
+      status: response.status,
+      model,
+      type: upstreamError.type || null,
+      code: upstreamError.code || null,
+      message: String(
+        upstreamError.message || "A API não forneceu detalhes."
+      ).slice(0, 500)
+    };
+
+    console.error("CAPI_OPENAI_API_ERROR", diagnostic);
+
     if (response.status === 429) {
       return jsonResponse({
-        error: "Muitas mensagens neste momento. Tente novamente."
+        error: "Muitas mensagens neste momento. Tente novamente.",
+        code: "OPENAI_RATE_LIMIT",
+        upstreamStatus: response.status
       }, 429);
     }
 
     return jsonResponse({
-      error: "Atendimento temporariamente indisponível."
+      error: "Atendimento temporariamente indisponível.",
+      code: "OPENAI_API_ERROR",
+      upstreamStatus: response.status
     }, 502);
   }
 
@@ -176,16 +213,25 @@ async function handleChat(request, env) {
   try {
     data = await response.json();
   } catch {
+    console.error("CAPI_OPENAI_INVALID_JSON");
+
     return jsonResponse({
-      error: "Resposta inválida do assistente."
+      error: "Resposta inválida do assistente.",
+      code: "OPENAI_INVALID_RESPONSE"
     }, 502);
   }
 
   const reply = extractResponseText(data);
 
   if (!reply) {
+    console.error("CAPI_OPENAI_EMPTY_REPLY", {
+      model,
+      responseStatus: response.status
+    });
+
     return jsonResponse({
-      error: "Não consegui preparar uma resposta."
+      error: "Não consegui preparar uma resposta.",
+      code: "OPENAI_EMPTY_REPLY"
     }, 502);
   }
 
@@ -201,7 +247,7 @@ export default {
         return jsonResponse({
           status: "ok",
           service: "capi-higienizacao-api",
-          assistantConfigured: Boolean(env.OPENAI_API_KEY)
+          assistantConfigured: Boolean(env.OPENAI_API_KEY || env.CHAVE_API_OPENAI)
         });
       }
 

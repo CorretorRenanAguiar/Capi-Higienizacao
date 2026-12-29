@@ -1,506 +1,867 @@
 ﻿(() => {
-    'use strict';
+'use strict';
 
-    const API_ENDPOINT = '/api/chat';
-    const WHATSAPP_NUMBER = '5532991312038';
-    const MAX_HISTORY = 12;
+const WA = '5532991312038';
 
-    document.addEventListener('DOMContentLoaded', () => {
-        initYear();
-        initNavigation();
-        initServiceShortcuts();
-        initPhoneMask();
-        initPhotoUpload();
-        initQuoteForm();
-        initCapiAssistant();
+const S = {
+    item: '',
+    size: '',
+    fabric: '',
+    soil: '',
+    neighborhood: '',
+    photo: '',
+    name: '',
+    phone: ''
+};
+
+const prices = {
+    'Sofá|2 lugares': 180,
+    'Sofá|Retrátil': 200,
+    'Sofá|3 lugares': 250,
+    'Colchão|Solteiro': 100,
+    'Colchão|Casal': 150,
+    'Colchão|Queen': 200,
+    'Colchão|King': 250,
+    'Poltrona|1 poltrona': 150,
+    'Cadeira|1 cadeira': 100
+};
+
+let step = 0;
+
+document.addEventListener('DOMContentLoaded', () => {
+    const el = id => document.getElementById(id);
+
+    if (el('year')) {
+        el('year').textContent = new Date().getFullYear();
+    }
+
+    // Mantém a identificação da foto e informa quando um arquivo não carregar.
+    document.querySelectorAll('#resultados .gallery-photo img').forEach(img => {
+        img.addEventListener('error', () => {
+            img.closest('.gallery-photo')?.classList.add('image-unavailable');
+        }, { once: true });
     });
 
-    function initYear() {
-        const yearEl = document.getElementById('year');
-        if (yearEl) yearEl.textContent = new Date().getFullYear();
-    }
+    // Menu de navegação
+    const menu = el('menu-toggle');
+    const nav = el('main-nav');
 
-    function initNavigation() {
-        const menuToggle = document.getElementById('menu-toggle');
-        const mainNav = document.getElementById('main-nav');
+    menu?.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        menu.setAttribute('aria-expanded', String(open));
+    });
 
-        if (!menuToggle || !mainNav) return;
-
-        menuToggle.addEventListener('click', () => {
-            const isOpen = mainNav.classList.toggle('open');
-            menuToggle.setAttribute('aria-expanded', String(isOpen));
+    nav?.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+            nav.classList.remove('open');
+            menu?.setAttribute('aria-expanded', 'false');
         });
+    });
 
-        mainNav.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => {
-                mainNav.classList.remove('open');
-                menuToggle.setAttribute('aria-expanded', 'false');
-            });
-        });
-    }
+    // Máscara de telefone
+    const phone = el('client-phone');
 
-    function initServiceShortcuts() {
-        const serviceSelect = document.getElementById('service');
-        if (!serviceSelect) return;
+    phone?.addEventListener('input', () => {
+        let v = phone.value.replace(/\D/g, '').slice(0, 11);
 
-        document.querySelectorAll('[data-service]').forEach(link => {
-            link.addEventListener('click', () => {
-                const selected = link.getAttribute('data-service');
-                if (!selected) return;
+        if (v.length > 10) {
+            v = v.replace(
+                /^(\d{2})(\d{5})(\d{4})$/,
+                '($1) $2-$3'
+            );
+        } else if (v.length > 6) {
+            v = v.replace(
+                /^(\d{2})(\d{4})(\d{0,4})$/,
+                '($1) $2-$3'
+            );
+        } else if (v.length > 2) {
+            v = v.replace(
+                /^(\d{2})(\d{0,5})$/,
+                '($1) $2'
+            );
+        }
 
-                const match = [...serviceSelect.options].find(
-                    option => option.text.toLowerCase() === selected.toLowerCase()
-                );
+        phone.value = v;
+    });
 
-                serviceSelect.value = match ? match.value : 'Poltrona';
-            });
-        });
-    }
+    // Seleção de fotos do formulário tradicional
+    let photos = [];
 
-    function initPhoneMask() {
-        const phoneInput = document.getElementById('client-phone');
-        if (!phoneInput) return;
+    const updatePhotos = files => {
+        photos = [...photos, ...Array.from(files || [])];
 
-        phoneInput.addEventListener('input', () => {
-            let value = phoneInput.value.replace(/\D/g, '').slice(0, 11);
-
-            if (value.length > 10) {
-                value = value.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
-            } else if (value.length > 6) {
-                value = value.replace(/^(\d{2})(\d{4})(\d{0,4})$/, '($1) $2-$3');
-            } else if (value.length > 2) {
-                value = value.replace(/^(\d{2})(\d{0,5})$/, '($1) $2');
-            }
-
-            phoneInput.value = value;
-        });
-    }
-
-    let selectedPhotos = [];
-
-    function initPhotoUpload() {
-        const cameraInput = document.getElementById('camera-input');
-        const galleryInput = document.getElementById('gallery-input');
-        const photoList = document.getElementById('photo-list');
-
-        function updatePhotoList(files) {
-            selectedPhotos = [...selectedPhotos, ...files];
-
-            if (!photoList) return;
-
-            photoList.textContent = selectedPhotos.length
-                ? `${selectedPhotos.length} foto(s) selecionada(s): ` +
-                  selectedPhotos.map(file => file.name).join(', ')
+        if (el('photo-list')) {
+            el('photo-list').textContent = photos.length
+                ? `${photos.length} foto(s) selecionada(s): ${photos.map(f => f.name).join(', ')}`
                 : 'Nenhuma foto selecionada.';
         }
+    };
 
-        cameraInput?.addEventListener('change', () => updatePhotoList(cameraInput.files));
-        galleryInput?.addEventListener('change', () => updatePhotoList(galleryInput.files));
-    }
+    el('camera-input')?.addEventListener('change', e => {
+        updatePhotos(e.target.files);
+    });
 
-    function initQuoteForm() {
-        const quoteForm = document.getElementById('quote-form');
-        const formFeedback = document.getElementById('form-feedback');
+    el('gallery-input')?.addEventListener('change', e => {
+        updatePhotos(e.target.files);
+    });
 
-        if (!quoteForm) return;
+    // Atalhos dos serviços
+    document.querySelectorAll('[data-service]').forEach(a => {
+        a.addEventListener('click', () => {
+            const s = el('service');
 
-        quoteForm.addEventListener('submit', async event => {
-            event.preventDefault();
+            if (s) {
+                const o = [...s.options].find(x =>
+                    x.text.toLowerCase() === a.dataset.service.toLowerCase()
+                );
 
-            const payload = {
-                nome: document.getElementById('client-name')?.value.trim() || '',
-                telefone: document.getElementById('client-phone')?.value.trim() || '',
-                servico: document.getElementById('service')?.value.trim() || '',
-                quantidade_tamanho: document.getElementById('size')?.value.trim() || 'Não informado',
-                tecido: document.getElementById('fabric')?.value.trim() || 'Não sei informar',
-                bairro: document.getElementById('neighborhood')?.value.trim() || 'Não informado',
-                detalhes: document.getElementById('details')?.value.trim() || 'Nenhum detalhe adicional',
-                tem_fotos: selectedPhotos.length > 0,
-                nomes_fotos: selectedPhotos.map(file => file.name),
-                origem: 'site',
-                criado_em: new Date().toISOString()
-            };
-
-            const consent = document.getElementById('privacy-consent')?.checked;
-
-            if (!payload.nome || !payload.telefone || !payload.servico || !consent) {
-                if (formFeedback) {
-                    formFeedback.textContent =
-                        'Preencha nome, WhatsApp, serviço desejado e aceite a autorização de contato.';
-                }
-                return;
+                if (o) s.value = o.value;
             }
-
-            if (formFeedback) formFeedback.textContent = '';
-
-            const photoNote = payload.tem_fotos
-                ? `${payload.nomes_fotos.length} foto(s) pronta(s) para anexar na conversa`
-                : 'Nenhuma foto selecionada';
-
-            const message =
-                `Olá, Capi Higienização! Gostaria de solicitar uma avaliação:\n\n` +
-                `• *Nome:* ${payload.nome}\n` +
-                `• *WhatsApp:* ${payload.telefone}\n` +
-                `• *Serviço:* ${payload.servico}\n` +
-                `• *Quantidade/Tamanho:* ${payload.quantidade_tamanho}\n` +
-                `• *Tecido:* ${payload.tecido}\n` +
-                `• *Bairro:* ${payload.bairro}\n` +
-                `• *Detalhes:* ${payload.detalhes}\n` +
-                `• *Fotos:* ${photoNote}`;
-
-            const whatsappUrl =
-                `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-
-            window.open(whatsappUrl, '_blank', 'noopener');
         });
-    }
+    });
 
-    function showCapiNotice(title, text) {
-        const assistant = document.getElementById('capi-assistant');
-        const toggle = document.getElementById('assistant-toggle');
-        const msgBox = document.getElementById('assistant-message');
+    // Formulário tradicional
+    el('quote-form')?.addEventListener('submit', e => {
+        e.preventDefault();
 
-        if (!assistant || !msgBox) return;
+        const val = id => el(id)?.value.trim() || '';
 
-        const strong = msgBox.querySelector('strong');
-        const paragraph = msgBox.querySelector(':scope > p');
+        const d = {
+            nome: val('client-name'),
+            telefone: val('client-phone'),
+            servico: val('service'),
+            tamanho: val('size') || 'Não informado',
+            tecido: val('fabric') || 'Não sei informar',
+            bairro: val('neighborhood') || 'Não informado',
+            detalhes: val('details') || 'Nenhum detalhe adicional'
+        };
 
-        if (strong) strong.textContent = title;
-        if (paragraph) paragraph.textContent = text;
+        const digits = d.telefone.replace(/\D/g, '');
 
-        assistant.classList.remove('is-collapsed');
-        toggle?.setAttribute('aria-expanded', 'true');
-    }
+        if (
+            !d.nome ||
+            digits.length < 10 ||
+            !d.servico ||
+            !el('privacy-consent')?.checked
+        ) {
+            el('form-feedback').textContent =
+                'Confira nome, WhatsApp com DDD, serviço e autorização de contato.';
+            return;
+        }
 
-    function addChatStyles() {
-        if (document.getElementById('capi-chat-styles')) return;
+        const msg =
+            `Olá, Capi Higienização! Gostaria de solicitar uma avaliação:\n\n` +
+            `• Nome: ${d.nome}\n` +
+            `• WhatsApp: ${d.telefone}\n` +
+            `• Serviço: ${d.servico}\n` +
+            `• Tamanho: ${d.tamanho}\n` +
+            `• Tecido: ${d.tecido}\n` +
+            `• Bairro: ${d.bairro}\n` +
+            `• Detalhes: ${d.detalhes}\n` +
+            `• Fotos selecionadas: ${photos.length} (vou anexá-las na conversa).`;
 
-        const style = document.createElement('style');
-        style.id = 'capi-chat-styles';
+        window.open(
+            `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,
+            '_blank',
+            'noopener'
+        );
+    });
 
-        style.textContent = `
+    initAssistant();
+});
+
+function initAssistant() {
+    const root = document.getElementById('capi-assistant');
+    const toggle = document.getElementById('assistant-toggle');
+    const close = document.getElementById('assistant-close');
+    const box = document.getElementById('assistant-message');
+
+    if (!root || !toggle || !box) return;
+
+    // Estilos do atendimento guiado
+    const css = document.createElement('style');
+
+    css.textContent = `
+        .capi-assistant {
+            right: 12px;
+            bottom: 10px;
+            max-width: calc(100vw - 20px);
+        }
+
+        .assistant-avatar {
+            width: 82px;
+            height: 94px;
+        }
+
+        .assistant-message {
+            width: min(360px, calc(100vw - 24px));
+            max-height: 76vh;
+            overflow: auto;
+            padding: 16px;
+        }
+
+        .capi-assistant.is-collapsed .assistant-message {
+            display: none;
+        }
+
+        .capi-flow {
+            border-top: 1px solid #e5edf2;
+            margin-top: 12px;
+            padding-top: 12px;
+        }
+
+        .capi-flow small {
+            font-size: 11px;
+            color: #718493;
+            font-weight: 700;
+        }
+
+        .capi-flow h3 {
+            font: 800 17px Manrope, sans-serif;
+            color: #0b3553;
+            margin: 10px 0;
+        }
+
+        .capi-progress {
+            height: 6px;
+            background: #e8eff3;
+            border-radius: 9px;
+            overflow: hidden;
+            margin: 8px 0 13px;
+        }
+
+        .capi-progress span {
+            display: block;
+            height: 100%;
+            background: #b9eb5d;
+        }
+
+        .capi-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .capi-contact-fields {
+            grid-template-columns: 1fr;
+        }
+
+        .capi-option {
+            min-height: 42px;
+            padding: 9px;
+            border: 1px solid #d6e3eb;
+            border-radius: 9px;
+            background: #f8fbfd;
+            color: #17394e;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .capi-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .capi-actions button {
+            border: 0;
+            background: none;
+            color: #176b91;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 0;
+            cursor: pointer;
+        }
+
+        .capi-summary {
+            background: #f1f7fa;
+            padding: 11px;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #294657;
+        }
+
+        .capi-summary p,
+        .capi-note {
+            font-size: 10px;
+            line-height: 1.5;
+            color: #637988;
+        }
+
+        .capi-wa {
+            display: block;
+            text-align: center;
+            margin-top: 12px;
+            padding: 12px;
+            background: #b9eb5d;
+            border-radius: 9px;
+            color: #17334a;
+            font-weight: 800;
+            font-size: 12px;
+        }
+
+        .capi-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d6e3eb;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 480px) {
+            .assistant-avatar {
+                width: 70px;
+                height: 80px;
+            }
+
             .assistant-message {
-                width: min(360px, calc(100vw - 30px));
+                width: calc(100vw - 16px);
+                max-height: 74vh;
+                padding: 13px;
             }
+        }
+    `;
 
-            .capi-chat {
-                margin-top: 12px;
-                border-top: 1px solid #e5edf2;
-                padding-top: 12px;
-            }
+    document.head.appendChild(css);
 
-            .capi-chat-history {
-                display: flex;
-                flex-direction: column;
-                gap: 9px;
-                max-height: 230px;
-                overflow-y: auto;
-                padding: 3px 4px 10px 0;
-                scroll-behavior: smooth;
-            }
+    // Chat fechado inicialmente
+    root.classList.add('is-collapsed');
+    toggle.setAttribute('aria-expanded', 'false');
 
-            .capi-chat-message {
-                max-width: 88%;
-                padding: 9px 11px;
-                border-radius: 12px;
-                font-size: 12px;
-                line-height: 1.5;
-                white-space: pre-wrap;
-                overflow-wrap: anywhere;
-            }
+    const intro = box.querySelector(':scope > p');
 
-            .capi-chat-message.bot {
-                align-self: flex-start;
-                background: #eef4f7;
-                color: #294657;
-                border-bottom-left-radius: 3px;
-            }
+    if (intro) {
+        intro.textContent =
+            'Responda algumas perguntas rápidas e receba uma estimativa inicial pelo WhatsApp.';
+    }
 
-            .capi-chat-message.user {
-                align-self: flex-end;
-                background: #0b3553;
-                color: #fff;
-                border-bottom-right-radius: 3px;
-            }
+    box.querySelector(':scope > a')?.remove();
 
-            .capi-chat-message.error {
-                background: #fff0ed;
-                color: #9a3528;
-            }
+    const flow = document.createElement('div');
+    flow.className = 'capi-flow';
+    box.appendChild(flow);
 
-            .capi-chat-form {
-                display: flex;
-                align-items: flex-end;
-                gap: 7px;
-                margin-top: 8px;
-            }
+    // Etapas do atendimento
+    const list = [
+        [
+            'item',
+            'O que você deseja higienizar?',
+            ['Sofá', 'Colchão', 'Poltrona', 'Cadeira', 'Tapete']
+        ],
+        [
+            'size',
+            'Qual é o tamanho ou modelo?',
+            null
+        ],
+        [
+            'fabric',
+            'Você sabe qual é o tecido?',
+            [
+                'Suede / poliéster',
+                'Linho',
+                'Veludo',
+                'Chenille',
+                'Couro / courino',
+                'Não sei informar'
+            ]
+        ],
+        [
+            'soil',
+            'Como está a sujidade?',
+            ['Leve', 'Média', 'Pesada']
+        ],
+        [
+            'neighborhood',
+            'Em qual bairro será o atendimento?',
+            [
+                'São Pedro',
+                'Centro',
+                'Cascatinha',
+                'Bom Pastor',
+                'Outro bairro'
+            ]
+        ],
+        [
+            'photo',
+            'Você tem foto para enviar?',
+            [
+                'Sim, vou enviar',
+                'Ainda não tenho foto'
+            ]
+        ],
+        [
+            'name',
+            'Qual é o seu nome?',
+            null
+        ],
+        [
+            'phone',
+            'Qual telefone com DDD podemos usar para retornar?',
+            null
+        ]
+    ];
 
-            .capi-chat-input {
-                flex: 1;
-                min-width: 0;
-                min-height: 42px;
-                max-height: 90px;
-                resize: vertical;
-                border: 1px solid #d6e2e9;
-                border-radius: 10px;
-                padding: 10px;
-                color: #18394d;
-                background: #fff;
-                font: 12px 'DM Sans', sans-serif;
-                outline: none;
-            }
+    // Opções de tamanho conforme o serviço
+    const sizeOpts = () => {
+        if (S.item === 'Sofá') {
+            return [
+                '2 lugares',
+                '3 lugares',
+                'Retrátil',
+                'Outro modelo'
+            ];
+        }
 
-            .capi-chat-input:focus {
-                border-color: #0b719a;
-                box-shadow: 0 0 0 2px rgba(11, 113, 154, .12);
-            }
+        if (S.item === 'Colchão') {
+            return [
+                'Solteiro',
+                'Casal',
+                'Queen',
+                'King'
+            ];
+        }
 
-            .capi-chat-send {
-                min-width: 43px;
-                height: 42px;
-                border: 0;
-                border-radius: 10px;
-                background: #b9eb5d;
-                color: #17334a;
-                font-size: 19px;
-                font-weight: 800;
-                cursor: pointer;
-            }
+        if (S.item === 'Poltrona') {
+            return [
+                '1 poltrona',
+                '2 poltronas',
+                'Mais de 2'
+            ];
+        }
 
-            .capi-chat-send:disabled,
-            .capi-chat-input:disabled {
-                opacity: .55;
-                cursor: wait;
-            }
+        if (S.item === 'Cadeira') {
+            return [
+                '1 cadeira',
+                '2 a 4 cadeiras',
+                '5 ou mais'
+            ];
+        }
 
-            .capi-chat-status {
-                min-height: 15px;
-                margin: 5px 2px 0 !important;
-                font-size: 10px !important;
-                color: #718493 !important;
-            }
+        return [
+            'Pequeno',
+            'Médio',
+            'Grande',
+            'Não sei informar'
+        ];
+    };
 
-            .capi-chat-hint {
-                display: block;
-                margin-top: 6px;
-                color: #7a8c98;
-                font-size: 10px;
-                line-height: 1.4;
-            }
+    const neighborhoodError = value => {
+        const normalized = value
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
 
-            @media (max-width: 480px) {
-                .assistant-message {
-                    width: min(340px, calc(100vw - 24px));
-                }
+        if (value.trim().length < 3) {
+            return 'Digite o nome do bairro (pelo menos 3 caracteres).';
+        }
 
-                .capi-chat-history {
-                    max-height: 190px;
-                }
-            }
+        if (!/^[\p{L}\p{M}\d][\p{L}\p{M}\d .'-]*$/u.test(value.trim())) {
+            return 'Use apenas o nome do bairro, sem símbolos ou texto adicional.';
+        }
+
+        const blockedPhrases = [
+            'qualquer lugar',
+            'qualquer bairro',
+            'onde judas perdeu as botas',
+            'onde judas perdeu a bota',
+            'nao sei',
+            'tanto faz'
+        ];
+
+        if (blockedPhrases.some(phrase => normalized.includes(phrase))) {
+            return 'Informe o nome do bairro onde será o atendimento.';
+        }
+
+        const profanity = new Set([
+            'arrombado', 'bosta', 'buceta', 'cacete', 'caralho', 'cu',
+            'desgraca', 'foda', 'foder', 'fdp', 'merda', 'piranha',
+            'pora', 'porra', 'puta', 'puto', 'viado'
+        ]);
+        const words = normalized
+            .split(/[^a-z0-9]+/)
+            .filter(Boolean)
+            .map(word => word.replace(/(.)\1+/g, '$1'));
+
+        if (words.some(word => profanity.has(word))) {
+            return 'Informe um bairro válido, sem palavrões.';
+        }
+
+        if (!/[\p{L}]/u.test(value)) {
+            return 'O nome do bairro precisa conter letras.';
+        }
+
+        return '';
+    };
+
+    // Consulta de preço inicial
+    const price = () => {
+        return prices[`${S.item}|${S.size}`] || null;
+    };
+
+    const money = n => {
+        return n.toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        });
+    };
+
+    // Montagem da mensagem para WhatsApp
+    function url() {
+        const n = price();
+
+        const msg =
+            `Olá, Capi Higienização! Gostaria de solicitar uma avaliação.\n\n` +
+            `• Nome: ${S.name || 'Vou informar na conversa'}\n` +
+            `• Telefone: ${S.phone || 'Este número do WhatsApp'}\n` +
+            `• Item: ${S.item}\n` +
+            `• Tamanho/modelo: ${S.size}\n` +
+            `• Tecido: ${S.fabric}\n` +
+            `• Sujidade: ${S.soil}\n` +
+            `• Bairro: ${S.neighborhood}\n` +
+            `• Foto: ${S.photo}\n` +
+            `• Referência: ${n ? `a partir de ${money(n)}` : 'sob orçamento individual'}\n\n` +
+            `Se necessário, vou anexar fotos nesta conversa. ` +
+            `Entendo que o valor final depende da avaliação de tamanho, tecido e sujidade.`;
+
+        return `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+    }
+
+    // Renderização das etapas
+    function render() {
+        if (step === list.length) {
+            summary();
+            return;
+        }
+
+        const [key, title, opts] = list[step];
+
+        const choices = key === 'size'
+            ? sizeOpts()
+            : opts;
+
+        const percent = Math.round(step / list.length * 100);
+
+        flow.innerHTML = `
+            <small>PASSO ${step + 1} DE ${list.length}</small>
+
+            <div class="capi-progress"
+                 role="progressbar"
+                 aria-valuenow="${percent}"
+                 aria-valuemin="0"
+                 aria-valuemax="100">
+
+                <span style="width:${percent}%"></span>
+            </div>
+
+            <h3>${title}</h3>
+
+            <div class="capi-options"></div>
+            <p class="capi-note" data-contact-feedback role="alert"></p>
+
+            <div class="capi-actions">
+                <button data-a="back" ${step === 0 ? 'disabled' : ''}>
+                    ← Voltar
+                </button>
+
+                <button data-a="restart">
+                    Recomeçar
+                </button>
+
+                <button data-a="wa">
+                    WhatsApp direto
+                </button>
+            </div>
         `;
 
-        document.head.appendChild(style);
-    }
+        const optsBox = flow.querySelector('.capi-options');
 
-    function initCapiAssistant() {
-        const assistant = document.getElementById('capi-assistant');
-        const toggle = document.getElementById('assistant-toggle');
-        const closeBtn = document.getElementById('assistant-close');
-        const msgBox = document.getElementById('assistant-message');
+        if (key === 'name' || key === 'phone') {
+            optsBox.classList.add('capi-contact-fields');
 
-        if (!assistant || !toggle || !msgBox) return;
+            const input = document.createElement('input');
+            const next = document.createElement('button');
 
-        addChatStyles();
+            input.className = 'capi-input';
+            input.type = key === 'phone' ? 'tel' : 'text';
+            input.autocomplete = key === 'phone' ? 'tel' : 'name';
+            input.inputMode = key === 'phone' ? 'tel' : 'text';
+            input.maxLength = key === 'phone' ? 16 : 80;
+            input.placeholder = key === 'phone' ? '(32) 99999-9999' : 'Digite seu nome';
+            input.setAttribute('aria-label', title);
+            input.value = S[key];
 
-        const intro = msgBox.querySelector(':scope > p');
-        const whatsappLink = msgBox.querySelector(':scope > a');
+            next.type = 'button';
+            next.className = 'capi-option';
+            next.textContent = key === 'phone' ? 'Ver resumo' : 'Continuar';
 
-        if (intro) {
-            intro.textContent =
-                'Estou aqui para ajudar com a higienização dos seus estofados. Pode me contar o que precisa?';
+            next.addEventListener('click', () => {
+                const value = input.value.trim();
+                const feedback = flow.querySelector('[data-contact-feedback]');
+
+                if (key === 'name' && value.length < 2) {
+                    feedback.textContent = 'Digite seu nome para continuar.';
+                    input.focus();
+                    return;
+                }
+
+                if (key === 'phone' && !/^\d{10,11}$/.test(value.replace(/\D/g, ''))) {
+                    feedback.textContent = 'Confira o telefone com DDD. Exemplo: (32) 99999-9999.';
+                    input.focus();
+                    return;
+                }
+
+                S[key] = value;
+                step++;
+                render();
+            });
+
+            input.addEventListener('keydown', event => {
+                if (event.key === 'Enter') next.click();
+            });
+
+            optsBox.append(input, next);
+            input.focus();
         }
 
-        const chat = document.createElement('section');
-        chat.className = 'capi-chat';
-        chat.setAttribute('aria-label', 'Conversa com a assistente Capi');
+        (choices || []).forEach(choice => {
+            const b = document.createElement('button');
 
-        const historyBox = document.createElement('div');
-        historyBox.className = 'capi-chat-history';
-        historyBox.setAttribute('role', 'log');
-        historyBox.setAttribute('aria-live', 'polite');
+            b.type = 'button';
+            b.className = 'capi-option';
+            b.textContent = choice;
 
-        const welcome = document.createElement('div');
-        welcome.className = 'capi-chat-message bot';
-        welcome.textContent =
-            'Olá! 🐾 Sou a Capi. Qual estofado você gostaria de higienizar?';
+            b.addEventListener('click', () => {
 
-        historyBox.appendChild(welcome);
+                if (key === 'neighborhood' && choice === 'Outro bairro') {
+                    optsBox.innerHTML = `
+                        <input
+                            class="capi-input"
+                            maxlength="70"
+                            placeholder="Digite o nome do bairro"
+                            aria-label="Nome do bairro"
+                        >
 
-        const form = document.createElement('form');
-        form.className = 'capi-chat-form';
+                        <button class="capi-option" type="button">Continuar</button>
+                    `;
 
-        const input = document.createElement('textarea');
-        input.className = 'capi-chat-input';
-        input.rows = 1;
-        input.maxLength = 2000;
-        input.placeholder = 'Digite sua mensagem...';
-        input.setAttribute('aria-label', 'Digite sua mensagem');
+                    const input = optsBox.querySelector('input');
+                    const next = optsBox.querySelector('button');
+                    const feedback = flow.querySelector('[data-contact-feedback]');
+                    optsBox.classList.add('capi-contact-fields');
 
-        const sendButton = document.createElement('button');
-        sendButton.className = 'capi-chat-send';
-        sendButton.type = 'submit';
-        sendButton.textContent = '➤';
-        sendButton.setAttribute('aria-label', 'Enviar mensagem');
+                    const continueWithNeighborhood = () => {
+                        const value = input.value.trim();
+                        const error = neighborhoodError(value);
 
-        form.append(input, sendButton);
+                        if (error) {
+                            feedback.textContent = error;
+                            input.focus();
+                            return;
+                        }
 
-        const status = document.createElement('p');
-        status.className = 'capi-chat-status';
-        status.setAttribute('role', 'status');
+                        S.neighborhood = value;
+                        step++;
+                        render();
+                    };
 
-        const hint = document.createElement('small');
-        hint.className = 'capi-chat-hint';
-        hint.textContent =
-            'Não envie dados pessoais sensíveis. Para enviar fotos, utilize o WhatsApp.';
+                    next.addEventListener('click', continueWithNeighborhood);
+                    input.addEventListener('keydown', event => {
+                        if (event.key === 'Enter') continueWithNeighborhood();
+                    });
+                    input.focus();
+                    return;
+                }
 
-        chat.append(historyBox, form, status, hint);
+                S[key] = choice;
 
-        if (whatsappLink) {
-            msgBox.insertBefore(chat, whatsappLink);
+                if (key === 'item') {
+                    S.size = '';
+                    S.fabric = '';
+                    S.soil = '';
+                    S.neighborhood = '';
+                    S.photo = '';
+                    S.name = '';
+                    S.phone = '';
+                }
+
+                step++;
+                render();
+            });
+
+            optsBox.appendChild(b);
+        });
+
+        flow.querySelector('[data-a="back"]')
+            .addEventListener('click', () => {
+                if (step > 0) step--;
+                render();
+            });
+
+        flow.querySelector('[data-a="restart"]')
+            .addEventListener('click', restart);
+
+        flow.querySelector('[data-a="wa"]')
+            .addEventListener('click', () => {
+                window.open(url(), '_blank', 'noopener');
+            });
+    }
+
+    // Resumo final
+    function summary() {
+        const n = price();
+
+        const priceText = n
+            ? `A partir de ${money(n)}`
+            : 'Valor sob orçamento individual';
+
+        const travel = S.neighborhood === 'São Pedro'
+            ? 'Para São Pedro, não há taxa de deslocamento.'
+            : 'A eventual taxa de deslocamento é confirmada conforme o bairro.';
+
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[c]));
+
+        flow.innerHTML = `
+            <small>RESUMO DA SOLICITAÇÃO</small>
+
+            <div class="capi-progress">
+                <span style="width:100%"></span>
+            </div>
+
+            <div class="capi-summary">
+
+                <strong>Nome:</strong>
+                ${esc(S.name)}
+                <br>
+
+                <strong>Telefone:</strong>
+                ${esc(S.phone)}
+                <br>
+
+                <strong>Item:</strong>
+                ${esc(S.item)}
+                <br>
+
+                <strong>Tamanho:</strong>
+                ${esc(S.size)}
+                <br>
+
+                <strong>Tecido:</strong>
+                ${esc(S.fabric)}
+                <br>
+
+                <strong>Sujidade:</strong>
+                ${esc(S.soil)}
+                <br>
+
+                <strong>Bairro:</strong>
+                ${esc(S.neighborhood)}
+                <br>
+
+                <strong>Foto:</strong>
+                ${esc(S.photo)}
+
+                <hr>
+
+                <strong>Referência:</strong>
+                ${priceText}
+
+                <p>
+                    ${travel}
+                    O valor final depende da avaliação do tamanho,
+                    tecido e sujidade. A equipe confirma o orçamento
+                    após analisar as informações e, se possível, as fotos.
+                </p>
+
+            </div>
+
+            <a
+                class="capi-wa"
+                href="${url()}"
+                target="_blank"
+                rel="noopener"
+            >
+                Enviar resumo pelo WhatsApp ↗
+            </a>
+
+            <div class="capi-actions">
+
+                <button data-a="back">
+                    ← Corrigir respostas
+                </button>
+
+                <button data-a="restart">
+                    Recomeçar
+                </button>
+
+                <button data-a="close">
+                    Fechar atendimento
+                </button>
+
+            </div>
+
+            <p class="capi-note">
+                Anexe a foto diretamente na conversa do WhatsApp,
+                se tiver selecionado essa opção.
+            </p>
+        `;
+
+        flow.querySelector('[data-a="back"]')
+            .addEventListener('click', () => {
+                step = list.length - 1;
+                render();
+            });
+
+        flow.querySelector('[data-a="restart"]')
+            .addEventListener('click', restart);
+
+        flow.querySelector('[data-a="close"]')
+            .addEventListener('click', () => setOpen(false));
+    }
+
+    // Reiniciar atendimento
+    function restart() {
+        Object.keys(S).forEach(k => {
+            S[k] = '';
+        });
+
+        step = 0;
+        render();
+    }
+
+    // Abrir e fechar chat
+    function setOpen(open) {
+        root.classList.toggle('is-collapsed', !open);
+
+        toggle.setAttribute(
+            'aria-expanded',
+            String(open)
+        );
+
+        if (open) {
+            render();
         } else {
-            msgBox.appendChild(chat);
+            toggle.focus();
         }
-
-        const conversation = [];
-        let sending = false;
-
-        function addMessage(text, type) {
-            const message = document.createElement('div');
-            message.className = `capi-chat-message ${type}`;
-            message.textContent = text;
-            historyBox.appendChild(message);
-            historyBox.scrollTop = historyBox.scrollHeight;
-            return message;
-        }
-
-        function setSending(value) {
-            sending = value;
-            input.disabled = value;
-            sendButton.disabled = value;
-            sendButton.textContent = value ? '…' : '➤';
-            status.textContent = value ? 'Capi está preparando uma resposta...' : '';
-        }
-
-        async function sendMessage(text) {
-            if (sending || !text.trim()) return;
-
-            const message = text.trim();
-
-            if (message.length > 2000) {
-                status.textContent = 'Sua mensagem ultrapassou o limite de 2.000 caracteres.';
-                return;
-            }
-
-            const previousHistory = conversation.slice(-MAX_HISTORY);
-
-            addMessage(message, 'user');
-            input.value = '';
-            setSending(true);
-
-            try {
-                const response = await fetch(API_ENDPOINT, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        message,
-                        history: previousHistory
-                    })
-                });
-
-                let data;
-
-                try {
-                    data = await response.json();
-                } catch {
-                    throw new Error('Não foi possível interpretar a resposta do atendimento.');
-                }
-
-                if (!response.ok) {
-                    throw new Error(
-                        data.error || 'O atendimento está temporariamente indisponível.'
-                    );
-                }
-
-                if (typeof data.reply !== 'string' || !data.reply.trim()) {
-                    throw new Error('A Capi não conseguiu preparar uma resposta.');
-                }
-
-                conversation.push(
-                    { role: 'user', content: message },
-                    { role: 'assistant', content: data.reply }
-                );
-
-                if (conversation.length > MAX_HISTORY) {
-                    conversation.splice(0, conversation.length - MAX_HISTORY);
-                }
-
-                addMessage(data.reply, 'bot');
-            } catch (error) {
-                console.error('Erro no chat da Capi:', error);
-
-                addMessage(
-                    error.message || 'Não consegui acessar o atendimento. Tente novamente.',
-                    'bot error'
-                );
-
-                status.textContent = 'Se preferir, fale diretamente com nossa equipe pelo WhatsApp.';
-            } finally {
-                setSending(false);
-                input.focus();
-            }
-        }
-
-        form.addEventListener('submit', event => {
-            event.preventDefault();
-            sendMessage(input.value);
-        });
-
-        input.addEventListener('keydown', event => {
-            if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault();
-                form.requestSubmit();
-            }
-        });
-
-        function setOpen(open) {
-            assistant.classList.toggle('is-collapsed', !open);
-            toggle.setAttribute('aria-expanded', String(open));
-
-            if (open) {
-                setTimeout(() => input.focus(), 100);
-            }
-        }
-
-        toggle.addEventListener('click', () => {
-            const isCollapsed = assistant.classList.contains('is-collapsed');
-            setOpen(isCollapsed);
-        });
-
-        closeBtn?.addEventListener('click', () => setOpen(false));
-
-        // Mantém o comportamento de aceno do mascote.
-        function triggerWave() {
-            toggle.style.animation = 'none';
-            void toggle.offsetWidth;
-            toggle.style.animation = 'capi-wave 0.6s ease-in-out';
-
-            setTimeout(() => {
-                toggle.style.animation = '';
-            }, 650);
-        }
-
-        setTimeout(triggerWave, 3000);
     }
+
+    toggle.addEventListener('click', () => {
+        setOpen(root.classList.contains('is-collapsed'));
+    });
+
+    close?.addEventListener('click', () => {
+        setOpen(false);
+    });
+
+    render();
+}
 })();
